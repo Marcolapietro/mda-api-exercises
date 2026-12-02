@@ -30,7 +30,7 @@ Exercises 10 to 15 each have their own `.env.example`: copy it to `.env` in that
 
 Exercises 07 and 17 name their own files in their README (07: `documented_api.py` and `undocumented_api.py` in `01-problem-and-solution`; 17: `notes_api.py`), and exercises 01, 02 and 18 have no code.
 
-Then open http://127.0.0.1:8000/docs for the interactive documentation. Each exercise has its own `readme<NN>.md` with the instructions (some also have `readme<NN>_es.md` in Spanish) and a finished solution in `example/`.
+Then open http://127.0.0.1:8000/docs for the interactive documentation. Each exercise has its own `readme<NN>.md` with the instructions (most also have `readme<NN>_es.md` in Spanish; the parts of 07 have `README.md` and `README_es.md`) and a finished solution in `example/`.
 
 ## Exercises
 

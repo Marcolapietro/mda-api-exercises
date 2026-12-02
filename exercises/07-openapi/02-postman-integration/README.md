@@ -79,7 +79,7 @@ Answer these questions:
 
 ### 1. **Automatic Collection Generation**
 - No manual work needed
-- Perfect accuracy
+- The same endpoints, methods and fields as the API
 - Consistent structure
 
 ### 2. **Always Up-to-Date**

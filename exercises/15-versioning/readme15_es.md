@@ -334,20 +334,23 @@ Abre `app.py` y encuentra la función `add_deprecation_headers`:
 
 ```python
 def add_deprecation_headers(response: Response) -> None:
-    """Dependencia del router: se ejecuta en cada petición a v1"""
+    """Router dependency: runs on every v1 request"""
     info = API_VERSIONS['v1']
 
-    # TODO: Agregar cabecera API-Version con la versión que sirve este router
+    # TODO: Add API-Version header with the version this router serves
     # Hint: response.headers['API-Version'] = 'v1'
     response.headers['API-Version'] = _____
 
-    # TODO: Agregar cabecera Deprecation (RFC 9745): "@" + cuándo se deprecó, como timestamp Unix
+    # TODO: Add Deprecation header (RFC 9745): "@" + when it was deprecated, as a Unix timestamp
+    # Hint: response.headers['Deprecation'] = f"@{to_epoch(info['deprecation_date'])}"
     response.headers['Deprecation'] = _____
 
-    # TODO: Agregar cabecera Sunset (RFC 8594): cuándo dejará de funcionar, como fecha HTTP
+    # TODO: Add Sunset header (RFC 8594): when the version will stop working, as an HTTP date
+    # Hint: response.headers['Sunset'] = to_http_date(info['sunset_date'])
     response.headers['Sunset'] = _____
 
-    # TODO: Agregar cabecera Link apuntando a la versión que sustituye a esta
+    # TODO: Add Link header pointing clients to the version that replaces this one
+    # Hint: response.headers['Link'] = f'<{info["successor"]}>; rel="successor-version"'
     response.headers['Link'] = _____
 ```
 
@@ -372,7 +375,8 @@ response.headers['Link'] = f'<{info["successor"]}>; rel="successor-version"'
 Debajo de las dependencias están los dos routers. `add_v2_header` ya está hecha: v2 solo pone `API-Version`, porque no está deprecada.
 
 ```python
-# TODO: Completar el prefijo de cada router
+# TODO: Complete the prefix of each router: "v1" for the first one and "v2" for the second one
+# Hint: the prefix is the start of every URL of the router, e.g. /api/v1/notes
 v1 = APIRouter(
     prefix="/api/_____",
     tags=["v1 (deprecated)"],
@@ -396,14 +400,14 @@ La versión 1 es la API original y simple que muchos clientes ya están usando.
 ```python
 @v1.get("/notes")
 def get_notes_v1(user: Annotated[str, Depends(get_current_user)]) -> list[dict]:
-    """Versión 1: Obtener todas las notas - Devuelve una lista simple"""
+    """Version 1: Get all notes - Returns a simple list"""
     user_notes = [note for note in notes.values() if note['owner'] == user]
 
-    # TODO: Devolver la lista tal cual. Los clientes v1 esperan un array, no un objeto
+    # TODO: Return the plain list. v1 clients expect an array, not an object
     return _____
 
 
-# TODO: Se creó una nota. ¿Qué código de estado?
+# TODO: A note was created. Which status code?
 @v1.post("/notes", status_code=_____)
 def create_note_v1(data: NoteCreate, user: Annotated[str, Depends(get_current_user)]) -> dict:
     ...
@@ -429,15 +433,16 @@ def get_notes_v2(
     page: Annotated[int, Query(ge=1)] = 1,
     per_page: Annotated[int, Query(ge=1, le=100)] = 10,
 ) -> dict:
-    """Versión 2: Obtener todas las notas con paginación"""
+    """Version 2: Get all notes with pagination"""
     user_notes = [to_v2(note) for note in notes.values() if note['owner'] == user]
 
-    # TODO: Calcular paginación
+    # TODO: Calculate pagination
     start = _____
     end = start + per_page
     paginated_notes = user_notes[start:end]
 
-    # TODO: Crear estructura de respuesta v2
+    # TODO: Create v2 response structure with data and count (page, per_page and version are given)
+    # Hint: 'data' is the notes of this page, 'count' is how many notes the user has in total
     return {
         'data': _____,
         'count': _____,
@@ -458,25 +463,24 @@ def get_notes_v2(
 ```python
 @v2.post("/notes", status_code=201)
 def create_note_v2(data: NoteCreateV2, user: Annotated[str, Depends(get_current_user)]) -> dict:
-    """Versión 2: Crear nota con timestamps y tags"""
+    """Version 2: Create note with timestamps and tags"""
     global note_id_counter
 
-    now = datetime.now(timezone.utc).isoformat()  # calculado una vez, así los dos timestamps son idénticos
-    # TODO: Crear nota con campos v2
+    now = datetime.now(timezone.utc).isoformat()  # computed once, so both timestamps are identical
     note = {
         'id': note_id_counter,
         'title': data.title,
         'content': data.content,
         'tags': data.tags,
         'owner': user,
-        'created_at': _____,  # TODO: Agregar timestamp
-        'updated_at': _____   # TODO: Agregar timestamp
+        'created_at': _____,  # TODO: Add timestamp
+        'updated_at': _____   # TODO: Add timestamp
     }
 
     notes[note_id_counter] = note
     note_id_counter += 1
 
-    # TODO: Envolver respuesta en objeto 'data' para v2
+    # TODO: Wrap response in 'data' object for v2
     return _____
 ```
 
@@ -492,7 +496,7 @@ def create_note_v2(data: NoteCreateV2, user: Annotated[str, Depends(get_current_
 Al final de las rutas:
 
 ```python
-# TODO: Incluir los dos routers en la app
+# TODO: Include both routers in the app
 app.include_router(_____)
 app.include_router(_____)
 ```

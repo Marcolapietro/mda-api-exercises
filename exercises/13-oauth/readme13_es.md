@@ -139,10 +139,10 @@ Antes de comenzar este ejercicio, completa:
 4. Tu app intercambia código por token de acceso │
                                                   │
    POST https://github.com/login/oauth/access_token
+   Authorization: Basic base64(client_id:client_secret)
    {
-     client_id: "tu_client_id",
-     client_secret: "tu_client_secret",
      code: "abc123",
+     redirect_uri: "http://127.0.0.1:8000/callback",
      code_verifier: "dBjftJeZ4CVP..."   ← PKCE
    }
    GitHub comprueba SHA-256(code_verifier) == code_challenge
@@ -216,7 +216,7 @@ secret, no en su lugar. GitHub soporta PKCE con `S256`.
  3.                                      El usuario inicia sesión y autoriza  ◄──────►
  4. /callback?code=...&state=...  ◄────  GitHub redirige de vuelta con el code  ◄─────
  5. POST /login/oauth/access_token
-    code + code_verifier (+ client_id, client_secret, redirect_uri)  ─────────────────►
+    code + code_verifier + redirect_uri (client_id, client_secret: Basic header)  ────►
  6.                                                                   comprueba SHA-256(code_verifier)
                                                                       == code_challenge guardado
     ◄─────────────────────────────────────────────── access_token  (solo si coinciden)

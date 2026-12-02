@@ -207,7 +207,9 @@ def problem(request: Request, status: int, title: str, detail: str, **extra) -> 
 
 @app.exception_handler(StarletteHTTPException)
 def http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
-    response = problem(request, exc.status_code, HTTPStatus(exc.status_code).phrase, str(exc.detail))
+    # Python 3.12 still calls 422 "Unprocessable Entity": use the current name, as validation_error does
+    title = "Unprocessable Content" if exc.status_code == 422 else HTTPStatus(exc.status_code).phrase
+    response = problem(request, exc.status_code, title, str(exc.detail))
     response.headers.update(exc.headers or {})
     return response
 

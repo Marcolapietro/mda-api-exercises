@@ -344,12 +344,15 @@ def add_deprecation_headers(response: Response) -> None:
     response.headers['API-Version'] = _____
 
     # TODO: Add Deprecation header (RFC 9745): "@" + when it was deprecated, as a Unix timestamp
+    # Hint: response.headers['Deprecation'] = f"@{to_epoch(info['deprecation_date'])}"
     response.headers['Deprecation'] = _____
 
     # TODO: Add Sunset header (RFC 8594): when the version will stop working, as an HTTP date
+    # Hint: response.headers['Sunset'] = to_http_date(info['sunset_date'])
     response.headers['Sunset'] = _____
 
     # TODO: Add Link header pointing clients to the version that replaces this one
+    # Hint: response.headers['Link'] = f'<{info["successor"]}>; rel="successor-version"'
     response.headers['Link'] = _____
 ```
 
@@ -374,7 +377,8 @@ response.headers['Link'] = f'<{info["successor"]}>; rel="successor-version"'
 Below the dependencies you find the two routers. `add_v2_header` is given: v2 only sets `API-Version`, because it is not deprecated.
 
 ```python
-# TODO: Complete the prefix of each router
+# TODO: Complete the prefix of each router: "v1" for the first one and "v2" for the second one
+# Hint: the prefix is the start of every URL of the router, e.g. /api/v1/notes
 v1 = APIRouter(
     prefix="/api/_____",
     tags=["v1 (deprecated)"],
@@ -439,7 +443,8 @@ def get_notes_v2(
     end = start + per_page
     paginated_notes = user_notes[start:end]
 
-    # TODO: Create v2 response structure
+    # TODO: Create v2 response structure with data and count (page, per_page and version are given)
+    # Hint: 'data' is the notes of this page, 'count' is how many notes the user has in total
     return {
         'data': _____,
         'count': _____,
@@ -464,7 +469,6 @@ def create_note_v2(data: NoteCreateV2, user: Annotated[str, Depends(get_current_
     global note_id_counter
 
     now = datetime.now(timezone.utc).isoformat()  # computed once, so both timestamps are identical
-    # TODO: Create note with v2 fields
     note = {
         'id': note_id_counter,
         'title': data.title,

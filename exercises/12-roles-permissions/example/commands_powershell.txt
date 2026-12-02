@@ -45,14 +45,10 @@ $adminToken = (Invoke-RestMethod -Method Post -Uri "$baseUrl/login" -Headers $he
 # 4. Login as student
 $studentToken = (Invoke-RestMethod -Method Post -Uri "$baseUrl/login" -Headers $headers -Body $studentBody).access_token
 
-$adminAuthHeaders = @{
-    Authorization = "Bearer $adminToken"
-    "Content-Type" = "application/json"
-}
-$studentAuthHeaders = @{
-    Authorization = "Bearer $studentToken"
-    "Content-Type" = "application/json"
-}
+# Only the token: the GET and DELETE calls have no body, so they send no Content-Type
+# (the two PUT calls add it with -ContentType)
+$adminAuthHeaders = @{ Authorization = "Bearer $adminToken" }
+$studentAuthHeaders = @{ Authorization = "Bearer $studentToken" }
 
 # 5. Admin dashboard as admin (expected: 200)
 Invoke-RestMethod -Method Get -Uri "$baseUrl/admin/dashboard" -Headers $adminAuthHeaders | ConvertTo-Json -Compress
@@ -73,14 +69,14 @@ Invoke-RestMethod -Method Get -Uri "$baseUrl/users?page=1&per_page=5" -Headers $
 # 9. Try to update a user as a student (expected: 403)
 $hackBody = @{ password = "hacked-pass-1" } | ConvertTo-Json
 try {
-    Invoke-RestMethod -Method Put -Uri "$baseUrl/users/admin" -Headers $studentAuthHeaders -Body $hackBody | ConvertTo-Json -Compress
+    Invoke-RestMethod -Method Put -Uri "$baseUrl/users/admin" -Headers $studentAuthHeaders -ContentType "application/json" -Body $hackBody | ConvertTo-Json -Compress
 } catch {
     Write-Host "Expected error: $($_.Exception.Message)"
 }
 
 # 10. Promote student1 to admin (admins only) - from now on student1's token gets admin access
 $promoteBody = @{ role = "admin" } | ConvertTo-Json
-Invoke-RestMethod -Method Put -Uri "$baseUrl/users/student1" -Headers $adminAuthHeaders -Body $promoteBody | ConvertTo-Json -Compress
+Invoke-RestMethod -Method Put -Uri "$baseUrl/users/student1" -Headers $adminAuthHeaders -ContentType "application/json" -Body $promoteBody | ConvertTo-Json -Compress
 
 # 11. Delete a user (admins only)
 Invoke-RestMethod -Method Delete -Uri "$baseUrl/users/mallory" -Headers $adminAuthHeaders | ConvertTo-Json -Compress
