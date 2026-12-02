@@ -87,7 +87,7 @@ Abre el navegador: http://127.0.0.1:8000/health, y http://127.0.0.1:8000/docs pa
 
 ## Modelos de respuesta y códigos de estado
 
-Como en el 03, la anotación del tipo de retorno hace el trabajo: `-> Note` le dice a FastAPI la forma de la respuesta. Filtra la salida a los campos de `Note`, la valida y la documenta en `/docs`; `-> list[Note]` hace lo mismo con una lista. (Si una función devuelve algo que no es el tipo que quieres documentar, pasa `response_model=` al decorador.)
+La anotación del tipo de retorno hace el trabajo: `-> Note` le dice a FastAPI la forma de la respuesta. Filtra la salida a los campos de `Note`, la valida y la documenta en `/docs`; `-> list[Note]` hace lo mismo con una lista. (Si una función devuelve algo que no es el tipo que quieres documentar, pasa `response_model=` al decorador.)
 
 Un `GET` correcto responde `200` por defecto. Para otros casos pones el código en el decorador: `@app.post("/notes", status_code=201)`. Escribimos el número, como en las diapositivas; `fastapi.status` tiene constantes con nombre para los mismos códigos (`status.HTTP_201_CREATED`) si las prefieres.
 

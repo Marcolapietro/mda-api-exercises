@@ -15,7 +15,7 @@ pip install -r requirements.txt
 fastapi dev app.py
 ```
 
-Fill the blanks (`_____`) from top to bottom; the app starts once the `auto_error` of `APIKeyHeader`, the decorator of `/api-key/rotate` and the `Depends(...)` of `get_users` are complete. The other blanks (the header names, `401`, `token_urlsafe`, `sha256`, `compare_digest`) are only used when a request reaches them, so you will notice them while testing. If you leave `name="_____"` unfilled, the server looks for a header literally called `_____` and every request answers `401` "API key missing".
+Fill the blanks (`_____`) from top to bottom; the app starts once the `auto_error` of `APIKeyHeader`, the decorator of `/api-key/rotate` and the `Depends(...)` of `get_users` are complete. The other blanks (the header names, `401`, `token_urlsafe`, `sha256`, `compare_digest`) are only used when a request reaches them, so you will notice them while testing. If you leave `name="_____"` unfilled, the server looks for a header literally called `_____` and even a request that sends a valid key answers `401` "API key missing".
 
 ---
 

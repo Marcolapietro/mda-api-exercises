@@ -289,7 +289,7 @@ code_challenge = base64.urlsafe_b64encode(
    > **Use `127.0.0.1` everywhere, not `localhost`.** The app builds its `redirect_uri` from the
    > host you typed in the browser (`request.url_for("callback")`). If you open
    > `http://localhost:8000/login/github`, the app sends `redirect_uri=http://localhost:8000/callback`,
-   > and GitHub compares it **character by character** with the registered callback URL, so it rejects it
+   > and GitHub requires the **same host and port** as the registered callback URL, so it rejects it
    > ("redirect_uri MUST match"). The browser also treats `localhost` and `127.0.0.1` as different
    > sites, so the session cookie that holds the OAuth `state` would not be sent back to the other one.
    > Always start the flow at **http://127.0.0.1:8000/login/github**.
@@ -314,8 +314,10 @@ If either variable is missing, the app stops at startup with a `Missing GITHUB_C
 The easiest place for them is a `.env` file in the exercise folder. Copy the template and fill in the copy:
 
 ```bash
-cp .env.example .env     # Linux / macOS
-copy .env.example .env   # Windows (CMD or PowerShell)
+# Linux / macOS:
+cp .env.example .env
+# Windows (CMD or PowerShell):
+copy .env.example .env
 ```
 
 ```
@@ -826,12 +828,15 @@ GitHub error: The redirect_uri MUST match the registered callback URL for this a
 ### Issue 2: "Client ID or Secret Invalid"
 
 **Symptom:**
+- Wrong Client ID: after `/login/github`, GitHub shows an error page (404) instead of the consent screen.
+- Wrong Client Secret: GitHub redirects back and `/callback` answers the generic `400`:
 ```json
 {
-  "error": "invalid_client",
-  "error_description": "The client credentials are invalid"
+  "error": "OAuth authentication failed",
+  "message": "Could not complete the login with GitHub. Start again at /login/github."
 }
 ```
+The app hides the real cause from the browser on purpose. Look at the terminal running `fastapi dev`: the traceback ends in an `OAuthError` with GitHub's reason (for example `incorrect_client_credentials`).
 
 **Solution:**
 - Verify Client ID copied correctly

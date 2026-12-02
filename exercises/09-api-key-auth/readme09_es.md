@@ -15,7 +15,7 @@ pip install -r requirements.txt
 fastapi dev app.py
 ```
 
-Completa los huecos (`_____`) de arriba abajo; la app arranca cuando están completos el `auto_error` de `APIKeyHeader`, el decorador de `/api-key/rotate` y el `Depends(...)` de `get_users`. Los demás huecos (los nombres de cabecera, `401`, `token_urlsafe`, `sha256`, `compare_digest`) solo se usan cuando una petición llega hasta ellos, así que los notarás al probar. Si dejas `name="_____"` sin rellenar, el servidor busca una cabecera que se llama literalmente `_____` y todas las peticiones responden `401` "API key missing".
+Completa los huecos (`_____`) de arriba abajo; la app arranca cuando están completos el `auto_error` de `APIKeyHeader`, el decorador de `/api-key/rotate` y el `Depends(...)` de `get_users`. Los demás huecos (los nombres de cabecera, `401`, `token_urlsafe`, `sha256`, `compare_digest`) solo se usan cuando una petición llega hasta ellos, así que los notarás al probar. Si dejas `name="_____"` sin rellenar, el servidor busca una cabecera que se llama literalmente `_____` e incluso una petición que envía una clave válida responde `401` "API key missing".
 
 ---
 

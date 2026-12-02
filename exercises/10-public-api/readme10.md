@@ -12,11 +12,12 @@ python -m venv venv
 venv\Scripts\activate  # Windows
 # source venv/bin/activate  # Linux/Mac
 pip install -r requirements.txt
-copy .env.example .env  # Windows (cp on Linux/Mac); then put your OpenWeatherMap key in .env
+# Next line is for Windows (Linux/Mac: cp .env.example .env); then put your OpenWeatherMap key in .env
+copy .env.example .env
 fastapi dev app.py
 ```
 
-Fill the blanks (`_____`) from top to bottom; the app starts once the decorator of `/login` is complete. The other blanks (the environment variable name, `create_access_token`, the `params` dicts, `client.get`, `200`, `.json()`) are only used when a request reaches them, so you will notice them while testing. The API runs at `http://127.0.0.1:8000`.
+Fill the blanks (`_____`) from top to bottom; the app starts once the decorator of `/login` is complete. The other blanks (the environment variable name, `create_access_token`, the `params` dicts, `client.get`, `200`, `.json()`) are only used when a request reaches them, so you will notice them while testing. One of them is misleading: while the environment variable name (`os.environ.get("_____")`) is unfilled, `/weather` answers `503` "API key not configured" even with a correct `.env`. The API runs at `http://127.0.0.1:8000`.
 
 ---
 
@@ -93,8 +94,10 @@ If the variable is not set, `/weather` answers `503 Service Unavailable`: the pr
 
 The easiest place for it is a `.env` file in the exercise folder. Copy the template and put your key in the copy:
 ```bash
-cp .env.example .env     # Linux / macOS
-copy .env.example .env   # Windows (CMD or PowerShell)
+# Linux / macOS:
+cp .env.example .env
+# Windows (CMD or PowerShell):
+copy .env.example .env
 ```
 ```
 OPENWEATHER_API_KEY=a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6
@@ -305,7 +308,7 @@ Errors use FastAPI's default `{"detail": "..."}` body.
 
 `/weather` is public, but `/profile` needs a token (passwords need 8 to 72 characters):
 
-> The commands below use `curl` with `bash` quoting. In **Windows CMD** use `example/commands_cmd.txt`, and in **PowerShell** use `example/commands_powershell.txt` (with `curl.exe` the quotes inside the JSON must be escaped as `\"`, otherwise the server answers `422`).
+> The commands below use `curl` with `bash` quoting. In **Windows CMD** use `example/commands_cmd.txt`, and in **PowerShell** use `example/commands_powershell.txt` (with `curl.exe` in Windows PowerShell 5.1 the quotes inside the JSON must be escaped as `\"`, otherwise the server answers `422`; PowerShell 7.3 or newer needs no escaping).
 
 ```bash
 curl -X POST -H "Content-Type: application/json" -d '{"username":"alice","password":"secret123"}' http://127.0.0.1:8000/register

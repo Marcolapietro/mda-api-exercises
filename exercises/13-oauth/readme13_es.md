@@ -290,7 +290,7 @@ PKCE protege el **código** para que nadie más pueda canjearlo. Mantén los dos
    > **Usa `127.0.0.1` en todas partes, no `localhost`.** La app construye su `redirect_uri` a partir
    > del host que escribiste en el navegador (`request.url_for("callback")`). Si abres
    > `http://localhost:8000/login/github`, la app envía `redirect_uri=http://localhost:8000/callback`,
-   > y GitHub la compara **carácter a carácter** con la callback URL registrada, así que la rechaza
+   > y GitHub exige el **mismo host y puerto** que la callback URL registrada, así que la rechaza
    > ("redirect_uri MUST match"). Además, el navegador trata `localhost` y `127.0.0.1` como sitios
    > distintos, así que la cookie de sesión que guarda el `state` de OAuth no se enviaría al otro.
    > Empieza siempre el flujo en **http://127.0.0.1:8000/login/github**.
@@ -315,8 +315,10 @@ Si falta alguna de las dos, la app se detiene al arrancar con un mensaje `Missin
 El sitio más cómodo para ellas es un fichero `.env` en la carpeta del ejercicio. Copia la plantilla y rellena la copia:
 
 ```bash
-cp .env.example .env     # Linux / macOS
-copy .env.example .env   # Windows (CMD o PowerShell)
+# Linux / macOS:
+cp .env.example .env
+# Windows (CMD o PowerShell):
+copy .env.example .env
 ```
 
 ```
@@ -828,12 +830,15 @@ GitHub error: The redirect_uri MUST match the registered callback URL for this a
 ### Problema 2: "Client ID or Secret Invalid"
 
 **Síntoma:**
+- Client ID incorrecto: después de `/login/github`, GitHub muestra una página de error (404) en lugar de la pantalla de consentimiento.
+- Client Secret incorrecto: GitHub redirige de vuelta y `/callback` responde el `400` genérico:
 ```json
 {
-  "error": "invalid_client",
-  "error_description": "The client credentials are invalid"
+  "error": "OAuth authentication failed",
+  "message": "Could not complete the login with GitHub. Start again at /login/github."
 }
 ```
+La app oculta la causa real al navegador a propósito. Mira el terminal donde corre `fastapi dev`: el traceback termina en un `OAuthError` con el motivo de GitHub (por ejemplo `incorrect_client_credentials`).
 
 **Solución:**
 - Verifica que el Client ID está copiado correctamente

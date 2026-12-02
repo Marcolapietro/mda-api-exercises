@@ -19,7 +19,7 @@ By the end of this exercise, you will be able to:
 3. Configure real GitHub webhooks in repository settings
 4. Implement webhook endpoints that handle authentic GitHub payloads
 5. **Verify the `X-Hub-Signature-256` HMAC signature** on every call, with a constant-time comparison
-6. **Deduplicate deliveries** by `X-GitHub-Delivery`, because retries happen
+6. **Deduplicate deliveries** by `X-GitHub-Delivery`, because the same delivery can arrive more than once
 7. Use ngrok's dashboard for request inspection and debugging
 8. Collaborate with teammates by sharing ngrok URLs
 
@@ -314,22 +314,22 @@ Nearly every path operation in the course is a plain `def`. Reading the raw requ
 
 #### Which event is it?
 
-GitHub tells you the event type in the `X-GitHub-Event` header, not in the body (`ping`, `push`, `issues`, `pull_request`...). The endpoint reads it right after verifying the signature: a missing header answers **400**, `ping` answers `{"status": "pong"}`, `push` is stored, and any other event is acknowledged with `{"status": "ignored", "event": "..."}` but **not stored** (a 2xx tells GitHub the delivery worked, so it does not retry it).
+GitHub tells you the event type in the `X-GitHub-Event` header, not in the body (`ping`, `push`, `issues`, `pull_request`...). The endpoint reads it right after verifying the signature: a missing header answers **400**, `ping` answers `{"status": "pong"}`, `push` is stored, and any other event is acknowledged with `{"status": "ignored", "event": "..."}` but **not stored** (a 2xx tells GitHub the delivery worked, so it is not marked as failed).
 
 #### Deduplicate by delivery ID
 
-If your endpoint is slow, fails, or GitHub doesn't get the answer, GitHub **delivers the same event again**. You can also press **Redeliver** in GitHub. Each delivery carries an `X-GitHub-Delivery` header with a unique ID, and a redelivery keeps the **same** ID. Your app remembers the IDs it has already processed (`processed_deliveries`, a Python `set`) and answers a repeat with:
+The same event can reach you more than once. GitHub does **not** retry a failed delivery on its own, but anyone can press **Redeliver** in GitHub (or a script can call the redelivery API), ngrok can **Replay** a request, and other providers such as Stripe do retry automatically. Each delivery carries an `X-GitHub-Delivery` header with a unique ID, and a redelivery keeps the **same** ID. Your app remembers the IDs it has already processed (`processed_deliveries`, a Python `set`) and answers a repeat with:
 ```json
 {"status": "duplicate, ignored", "delivery_id": "..."}
 ```
-with status **200**, so GitHub stops retrying, but the event is **not stored twice**.
+with status **200**, so the delivery shows as successful, but the event is **not stored twice**.
 
-> The delivery ID is not part of the signature, so deduplication protects you against **retries**, not against
+> The delivery ID is not part of the signature, so deduplication protects you against **redeliveries**, not against
 > an attacker replaying a captured request. Providers such as Stripe also sign a timestamp to limit that.
 
 #### Respond fast, process later
 
-GitHub waits **10 seconds** for your answer; after that it marks the delivery as failed (and may retry). So the endpoint should only verify, store a minimal record and answer **2xx** immediately. Slow work (running tests, deploying, sending emails) belongs in a **queue** processed by a background worker (e.g. Celery, RQ, a cloud queue). In this exercise "storing" is appending to an in-memory list, which is fast enough.
+GitHub waits **10 seconds** for your answer; after that it marks the delivery as failed (it does not retry it on its own; someone has to redeliver it). So the endpoint should only verify, store a minimal record and answer **2xx** immediately. Slow work (running tests, deploying, sending emails) belongs in a **queue** processed by a background worker (e.g. Celery, RQ, a cloud queue). In this exercise "storing" is appending to an in-memory list, which is fast enough.
 
 #### Your TODOs in `app.py`
 
@@ -444,7 +444,7 @@ Expected output (delivery IDs will differ):
 ```
 [valid       ] delivery=6f1c... -> HTTP 200 {"status":"received","commits_processed":1}
 [valid       ] delivery=0b7e... -> HTTP 200 {"status":"received","commits_processed":1}
-   ...sending the same delivery ID again (simulating a GitHub retry):
+   ...sending the same delivery ID again (simulating a GitHub redelivery):
 [valid       ] delivery=0b7e... -> HTTP 200 {"status":"duplicate, ignored","delivery_id":"0b7e..."}
 [tampered    ] delivery=9a42... -> HTTP 401 {"error":"Unauthorized","message":"Missing or invalid X-Hub-Signature-256 signature"}
 [unsigned    ] delivery=c3d5... -> HTTP 401 {"error":"Unauthorized",...}
@@ -463,7 +463,7 @@ You can run a single case with `--mode valid|duplicate|tampered|unsigned|wrong-p
 
 **What each case proves:**
 - **valid** → the signature you compute matches GitHub's algorithm.
-- **duplicate** → a retry with the same `X-GitHub-Delivery` is acknowledged but ignored.
+- **duplicate** → a redelivery with the same `X-GitHub-Delivery` is acknowledged but ignored.
 - **tampered** → the body was changed after signing: the HMAC no longer matches.
 - **unsigned** → no header: rejected, even though the JSON is perfectly valid.
 - **wrong-prefix** → the right digest with a `sha1=` prefix: rejected, only `sha256=` is accepted.
@@ -650,8 +650,8 @@ You already implemented the important parts in Part 2. This section summarises t
 | Rule | Why | Where in your code |
 |------|-----|--------------------|
 | **Verify the HMAC signature on the raw body, in constant time** | Anyone can POST to a public URL; only GitHub knows the secret | `verify_github_signature()` + `await request.body()` + `hmac.compare_digest` |
-| **Respond 2xx fast, process afterwards** | GitHub times out after 10 s and retries | Minimal store + `return {...}` (the 200 is set in the decorator); real work goes to a queue |
-| **Deduplicate by event ID** | Retries and redeliveries send the same event again | `X-GitHub-Delivery` + `processed_deliveries` |
+| **Respond 2xx fast, process afterwards** | GitHub times out after 10 s and marks the delivery as failed | Minimal store + `return {...}` (the 200 is set in the decorator); real work goes to a queue |
+| **Deduplicate by event ID** | Redeliveries (and other providers' automatic retries) send the same event again | `X-GitHub-Delivery` + `processed_deliveries` |
 | **Use HTTPS** | Payloads and signatures must not travel in clear text | ngrok's `https://` URL, SSL verification enabled in GitHub |
 
 ### Task 4.2: Attack Your Own Endpoint
@@ -686,8 +686,8 @@ The ngrok dashboard is incredibly useful:
    - Only expose development/test environments
 
 2. **Random URLs are temporary**
-   - A random `ngrok http 8000` URL changes every time you restart ngrok, and GitHub keeps pointing at the old one
-   - The free plan includes one static dev domain: `ngrok http 8000 --url <name>.ngrok-free.app` (check the exact flag and domain in your dashboard) keeps the same URL across restarts
+   - A random `ngrok http 8000` URL changes every time you restart ngrok, and GitHub keeps pointing at the old one (recent free accounts get their static dev domain by default, so your URL may stay the same)
+   - The free plan includes one static dev domain: `ngrok http 8000 --url <name>.ngrok-free.app` (or `.ngrok-free.dev` on recent accounts; check the exact flag and domain in your dashboard) keeps the same URL across restarts
    - Don't hard-code ngrok URLs in your code; use environment variables for URLs
 
 3. **Always validate webhook signatures**
@@ -697,7 +697,7 @@ The ngrok dashboard is incredibly useful:
    - See Part 2 (Task 2.3) for the implementation
 
 4. **Deduplicate and respond fast**
-   - Use the provider's event/delivery ID (`X-GitHub-Delivery`) to ignore retries
+   - Use the provider's event/delivery ID (`X-GitHub-Delivery`) to ignore repeated deliveries
    - Answer 2xx quickly and push slow work to a queue
 
 5. **Rate limiting**
@@ -859,11 +859,11 @@ Whenever teammates (or an external service) need to reach an API that still live
 - **[Creating GitHub Webhooks](https://docs.github.com/en/webhooks/using-webhooks/creating-webhooks)** - Setup guide
 
 ### Tutorials
-- [ngrok + Python Integration](https://ngrok.com/docs/integrations/python/flask) - Official Python guide (written for Flask, same idea)
+- [Using ngrok with FastAPI](https://ngrok.com/docs/using-ngrok-with/fastAPI) - Official guide
 - [Validating GitHub Webhook Deliveries](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries) - Signature verification
 - [Best Practices for Using Webhooks (GitHub)](https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks) - Respond fast, handle redeliveries
 - [Stripe: Verify Webhook Signatures](https://docs.stripe.com/webhooks#verify-events) - The same idea with `Stripe-Signature`
-- [Testing Webhooks Locally](https://ngrok.com/docs/guides/webhooks/local-testing) - Development best practices
+- [GitHub Webhooks with ngrok](https://ngrok.com/docs/integrations/webhooks/github-webhooks) - Testing GitHub webhooks locally
 
 ### Alternative Tools (for reference)
 - [localtunnel](https://localtunnel.me/) - Open source alternative
@@ -944,7 +944,7 @@ After completing this exercise:
 3. When would you use ngrok vs. actual deployment (Heroku, AWS, etc.)?
 4. Why must the HMAC be computed over the raw body and not over the parsed JSON?
 5. Why `hmac.compare_digest` instead of `==`?
-6. What would happen to your data if you didn't deduplicate by `X-GitHub-Delivery` and GitHub retried a delivery?
+6. What would happen to your data if you didn't deduplicate by `X-GitHub-Delivery` and the same delivery arrived twice (a Redeliver in GitHub or a Replay in ngrok)?
 7. What happens if your ngrok tunnel disconnects while GitHub or a teammate is calling your API?
 
 Good luck exposing your APIs to the world! 🚀

@@ -64,7 +64,7 @@ try {
     Write-Host ""
 } catch {
     Show-HttpError $_ "Login error"
-    exit
+    Write-Host "Fix the login before running the next steps." -ForegroundColor Yellow
 }
 
 # 4. Inspect the access token payload locally

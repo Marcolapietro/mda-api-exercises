@@ -107,7 +107,7 @@ def main():
         if args.mode in ('all', 'duplicate'):
             delivery_id = str(uuid.uuid4())
             send(args.url, secret, 'valid', delivery_id)
-            print('   ...sending the same delivery ID again (simulating a GitHub retry):')
+            print('   ...sending the same delivery ID again (simulating a GitHub redelivery):')
             send(args.url, secret, 'valid', delivery_id)
         for case in ('tampered', 'unsigned', 'wrong-prefix'):
             if args.mode in ('all', case):

@@ -39,14 +39,14 @@ After importing, explore what was created automatically:
 2. **Request Details**
    - Open any request (e.g., "Create a new book")
    - See that the HTTP method is set correctly
-   - Body examples are pre-filled
+   - The body is pre-filled with the right fields, with placeholder values such as `"<string>"` and `"<integer>"`
    - Parameters are documented
 
 3. **Test the Requests**
    - Make sure the API is running (Part 1)
-   - Try "List all books" - should work immediately
-   - Try "Create a new book" - example body is already there
-   - Try "Get a book by ID" - change the ID parameter
+   - Try "List all books" - first untick the `author` query parameter (Postman fills it with `<string>`, and no author matches that, so you would get `[]`)
+   - Try "Create a new book" - replace the placeholders in the body with real values (e.g. `"year": 1949`, without quotes); sent as-is, `"<integer>"` gives a `422`
+   - Try "Get a book by ID" - replace the `<integer>` of the `book_id` path variable with a real ID such as `1`
 
 4. **Compare to Manual Creation**
    - Remember how you manually created Postman collections in earlier exercises?

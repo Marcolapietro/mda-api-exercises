@@ -14,7 +14,7 @@ python -m venv venv
 
 Activate it (do this before installing anything):
 
-- Windows: `venv\Scripts\activate`
+- Windows: `venv\Scripts\activate` (if PowerShell answers "running scripts is disabled on this system", run `Set-ExecutionPolicy -Scope Process RemoteSigned` in that window and try again, or use CMD)
 - macOS / Linux: `source venv/bin/activate`
 
 Then install the dependencies and run the app:
@@ -25,6 +25,8 @@ fastapi dev app.py
 ```
 
 Exercise 06b also needs Docker Desktop (or Rancher Desktop): copy its `.env.example` to `.env` and run `docker compose up -d --wait` in its folder before `fastapi dev app.py` (see `readme06b.md`).
+
+Exercises 10 to 15 each have their own `.env.example`: copy it to `.env` in that folder. It is optional except in 13, which does not start without the GitHub OAuth credentials (see `readme13.md`). Exercise 16 needs `GITHUB_WEBHOOK_SECRET` set in the terminal (see `readme16.md`).
 
 Exercises 07 and 17 name their own files in their README (07: `documented_api.py` and `undocumented_api.py` in `01-problem-and-solution`; 17: `notes_api.py`), and exercises 01, 02 and 18 have no code.
 

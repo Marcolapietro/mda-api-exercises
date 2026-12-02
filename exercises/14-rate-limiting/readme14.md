@@ -7,7 +7,8 @@ cd exercises/14-rate-limiting
 python -m venv venv
 source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-copy .env.example .env  # Windows (cp on Linux/Mac)
+# Next line is for Linux/Mac (Windows: copy .env.example .env)
+cp .env.example .env
 fastapi dev app.py
 ```
 
@@ -68,6 +69,7 @@ fastapi[standard]==0.162.0
 bcrypt==5.0.0
 PyJWT==2.15.1
 slowapi==0.1.10
+python-dotenv==1.2.4
 ```
 
 Install them:
@@ -754,6 +756,8 @@ def get_data(request: Request, response: Response):
     # ...
 ```
 
+> With `SlowAPIMiddleware` installed, a limit given as a **function** does not replace `default_limits` (a limit given as a string does): both apply. With the defaults of Strategy 2 (`100/hour`), the admin and premium tiers would still stop at 100 per hour, so set the defaults above your highest tier.
+
 **Use cases:**
 - Multi-tier SaaS platforms
 - Freemium models
@@ -998,7 +1002,7 @@ def rate_limit_handler(request: Request, exc: RateLimitExceeded) -> JSONResponse
 
 **Causes:**
 1. slowapi only sends them when `headers_enabled=True` is passed to `Limiter(...)` (it is off by default).
-2. The endpoint is exempt (e.g. `/health`): no limit, so no headers. A limited route that returns a dict also needs the `response: Response` parameter, or its successful responses have no headers.
+2. The endpoint is exempt (e.g. `/health`): no limit, so no headers. (A limited route that returns a dict and has no `response: Response` parameter is a different symptom: with `headers_enabled=True` it answers `500` on every call, with `parameter 'response' must be an instance of starlette.responses.Response` in the terminal.)
 3. Your client hides headers: use `curl -i` (`curl.exe -i` in PowerShell) or the browser DevTools Network tab.
 
 ### Issue 5: "429 Too Many Requests" for Health Checks

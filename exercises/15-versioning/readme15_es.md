@@ -7,7 +7,8 @@ cd exercises/15-versioning
 python -m venv venv
 source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-copy .env.example .env  # Windows (cp en Linux/Mac)
+# La línea siguiente es para Linux/Mac (Windows: copy .env.example .env)
+cp .env.example .env
 fastapi dev app.py
 ```
 
@@ -429,7 +430,7 @@ def get_notes_v2(
     per_page: Annotated[int, Query(ge=1, le=100)] = 10,
 ) -> dict:
     """Versión 2: Obtener todas las notas con paginación"""
-    user_notes = [note for note in notes.values() if note['owner'] == user]
+    user_notes = [to_v2(note) for note in notes.values() if note['owner'] == user]
 
     # TODO: Calcular paginación
     start = _____
@@ -511,7 +512,7 @@ Abre http://127.0.0.1:8000/docs: las rutas aparecen agrupadas por tag (`auth`, `
 
 ### Paso 5.2: Registrarse e Iniciar Sesión
 
-> Los comandos de esta sección usan `curl` con sintaxis de `bash` (continuación con `\`, JSON entre comillas simples, `$TOKEN`). En **Windows PowerShell 5.1** `curl` es un alias de `Invoke-WebRequest`: usa `curl.exe`, escribe cada comando en una sola línea, escapa las comillas dentro del JSON (`-d '{\"username\":\"alice\",\"password\":\"password123\"}'`) y guarda el token con `$TOKEN = "..."`. Ese escapado se rompe en cuanto un valor del JSON tiene un espacio (`"My First Note"`): para esos bodies usa `Invoke-RestMethod`, p. ej. `Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v2/notes -ContentType "application/json" -Headers @{ Authorization = "Bearer $TOKEN" } -Body (@{ title = "My Second Note"; content = "This is v2"; tags = @("work", "important") } | ConvertTo-Json)`. En **CMD** usa comillas dobles con `\"` dentro (`-d "{\"username\":\"alice\",\"password\":\"password123\"}"`), que también funciona con espacios, y `set TOKEN=...` / `%TOKEN%`.
+> Los comandos de esta sección usan `curl` con sintaxis de `bash` (continuación con `\`, JSON entre comillas simples, `$TOKEN`). En **Windows PowerShell 5.1** `curl` es un alias de `Invoke-WebRequest`: usa `curl.exe`, escribe cada comando en una sola línea, escapa las comillas dentro del JSON (`-d '{\"username\":\"alice\",\"password\":\"password123\"}'`; **PowerShell 7.3 o posterior** no necesita ese escapado, ahí escribe el JSON como en los comandos de bash) y guarda el token con `$TOKEN = "..."`. Ese escapado se rompe en cuanto un valor del JSON tiene un espacio (`"Mi Primera Nota"`): para esos bodies usa `Invoke-RestMethod`, p. ej. `Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v2/notes -ContentType "application/json" -Headers @{ Authorization = "Bearer $TOKEN" } -Body (@{ title = "Mi Segunda Nota"; content = "Esto es v2"; tags = @("trabajo", "importante") } | ConvertTo-Json)`. En **CMD** escribe también cada comando en una sola línea, y usa comillas dobles con `\"` dentro (`-d "{\"username\":\"alice\",\"password\":\"password123\"}"`), que también funciona con espacios, y `set TOKEN=...` / `%TOKEN%`.
 
 ```bash
 # Registrar un usuario
@@ -689,8 +690,10 @@ curl -i -X PATCH http://127.0.0.1:8000/api/v1/notes/2 \
 
 **Los errores no llevan las cabeceras de deprecación.** Compara un acierto y un error de v1:
 ```bash
-curl -i http://127.0.0.1:8000/api/v1/notes/1 -H "Authorization: Bearer $TOKEN"   # 200: Deprecation, Sunset, Link
-curl -i http://127.0.0.1:8000/api/v1/notes/99 -H "Authorization: Bearer $TOKEN"  # 404: ninguna de ellas
+# 200: Deprecation, Sunset, Link
+curl -i http://127.0.0.1:8000/api/v1/notes/1 -H "Authorization: Bearer $TOKEN"
+# 404: ninguna de ellas
+curl -i http://127.0.0.1:8000/api/v1/notes/99 -H "Authorization: Bearer $TOKEN"
 ```
 
 ### Paso 5.6: Verificar Información de Versión
@@ -882,6 +885,11 @@ Los endpoints de autenticación usualmente son estables y no necesitan versionad
 - Período de deprecación de 6-12 meses
 - Fechas de sunset claras
 
+**Ejemplo de calendario:**
+- v1: ene 2023 - dic 2024 (deprecada en junio de 2024)
+- v2: jun 2024 - en curso
+- v3: ene 2025 - en curso
+
 ### 5. Documentar Cambios Incompatibles Claramente
 
 ```markdown
@@ -1072,7 +1080,9 @@ curl https://api.stripe.com/v1/customers \
   -H "Stripe-Version: 2023-10-16"
 ```
 
-**¿Por qué?** Permite a Stripe lanzar actualizaciones frecuentemente sin forzar migraciones.
+**¿Por qué?** Permite a Stripe lanzar actualizaciones frecuentemente sin forzar migraciones. Los clientes fijan una versión con fecha concreta.
+
+**Tu cuenta usa por defecto la versión vigente cuando te registraste**, pero puedes actualizarla en cualquier momento.
 
 ### API de GitHub
 
@@ -1153,6 +1163,7 @@ Cuando completes este ejercicio, deberías tener:
 2. ¿Por qué agregamos cabeceras de deprecación a v1 pero no a v2?
 3. ¿Cómo manejarías un cliente que se niega a migrar desde v1?
 4. ¿Cuál es la diferencia entre versionar `/api/v1/notes` vs `/api/notes?version=1`?
-5. ¿Cuándo elegirías versionado basado en cabeceras sobre versionado por ruta URL?
+5. ¿Cómo versionarías un único endpoint sin versionar toda la API?
+6. ¿Cuándo elegirías versionado basado en cabeceras sobre versionado por ruta URL?
 
 ¡Buena suerte gestionando tus versiones de API! 🚀

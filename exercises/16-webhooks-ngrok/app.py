@@ -21,8 +21,8 @@ users = {}
 # Grows forever: a real service would cap this list or expire old entries (and persist them)
 webhook_events = []
 
-# Delivery IDs already processed. GitHub retries failed deliveries (and you can press
-# "Redeliver"), and every retry carries the SAME X-GitHub-Delivery ID.
+# Delivery IDs already processed. GitHub does not retry on its own, but a delivery can be
+# sent again ("Redeliver" in GitHub, "Replay" in ngrok) with the SAME X-GitHub-Delivery ID.
 # Grows forever too: a real service would expire IDs after a few days
 processed_deliveries = set()
 
@@ -146,7 +146,7 @@ async def github_webhook(request: Request) -> dict:
     1. Refuse to work without a configured secret (never accept unsigned requests)
     2. Verify X-Hub-Signature-256 over the RAW body          -> 401 if missing/invalid
     3. Read the event type from X-GitHub-Event               -> 400 if missing
-    4. Deduplicate by X-GitHub-Delivery (retries happen)      -> 200 "duplicate, ignored"
+    4. Deduplicate by X-GitHub-Delivery (redeliveries happen) -> 200 "duplicate, ignored"
     5. "ping" -> 200 "pong"; anything but "push"              -> 200 "ignored" (not stored)
     6. Store a minimal record of the push and answer 2xx quickly
 
@@ -241,7 +241,7 @@ async def github_webhook(request: Request) -> dict:
         return {"status": "pong"}
 
     # Any other event (issues, pull_request...) is acknowledged but not stored: a 2xx tells
-    # GitHub the delivery worked, so it does not retry it
+    # GitHub the delivery worked, so it is not marked as failed
     if event != "push":
         print(f"Event '{event}' ignored (only push events are stored)")
         return {"status": "ignored", "event": event}
@@ -295,7 +295,7 @@ async def github_webhook(request: Request) -> dict:
     }
     webhook_events.append(webhook_event)
 
-    # TODO: Remember this delivery so a retry with the same ID is not stored twice
+    # TODO: Remember this delivery so a redelivery with the same ID is not stored twice
     # Hint: processed_deliveries is a set -> processed_deliveries.add(delivery_id)
     processed_deliveries._____(delivery_id)
 

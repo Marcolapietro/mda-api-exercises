@@ -3,7 +3,7 @@
 ## Quick Start
 
 - This is a theory/overview exercise. There is no app to run.
-- Read through the concepts, then continue with exercise 03 (FastAPI intro). If you skipped it, exercise 01 shows how to call APIs with Postman.
+- Read through the concepts, do the tasks under Requirements (a short `introduction.md` and one real request in Postman), then continue with exercise 03 (FastAPI intro). If you skipped it, exercise 01 shows how to call APIs with Postman.
 
 ## Objective
 Understand what an API is and its importance in software development. Identify examples of popular APIs and their uses.
@@ -75,4 +75,4 @@ In this exercise, you will research the concept of API (Application Programming 
 
 ## Solution (Optional)
 
-You can check `example/example_sol.md` to see a possible implementation of this exercise.
+You can check `example/example_sol.md` to see a possible implementation of this exercise (it is written in Spanish).

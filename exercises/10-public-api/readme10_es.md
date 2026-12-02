@@ -12,11 +12,12 @@ python -m venv venv
 venv\Scripts\activate  # Windows
 # source venv/bin/activate  # Linux/Mac
 pip install -r requirements.txt
-copy .env.example .env  # Windows (cp en Linux/Mac); después pon tu clave de OpenWeatherMap en .env
+# La línea siguiente es para Windows (Linux/Mac: cp .env.example .env); después pon tu clave de OpenWeatherMap en .env
+copy .env.example .env
 fastapi dev app.py
 ```
 
-Rellena los huecos (`_____`) de arriba abajo; la app arranca cuando el decorador de `/login` está completo. Los demás huecos (el nombre de la variable de entorno, `create_access_token`, los diccionarios `params`, `client.get`, `200`, `.json()`) solo se usan cuando una petición llega hasta ellos, así que los notarás al probar. La API corre en `http://127.0.0.1:8000`.
+Rellena los huecos (`_____`) de arriba abajo; la app arranca cuando el decorador de `/login` está completo. Los demás huecos (el nombre de la variable de entorno, `create_access_token`, los diccionarios `params`, `client.get`, `200`, `.json()`) solo se usan cuando una petición llega hasta ellos, así que los notarás al probar. Uno de ellos despista: mientras el nombre de la variable de entorno (`os.environ.get("_____")`) esté sin rellenar, `/weather` responde `503` "API key not configured" aunque el `.env` sea correcto. La API corre en `http://127.0.0.1:8000`.
 
 ---
 
@@ -93,8 +94,10 @@ Si la variable no está definida, `/weather` responde `503 Service Unavailable`:
 
 El sitio más cómodo para ella es un fichero `.env` en la carpeta del ejercicio. Copia la plantilla y pon tu clave en la copia:
 ```bash
-cp .env.example .env     # Linux / macOS
-copy .env.example .env   # Windows (CMD o PowerShell)
+# Linux / macOS:
+cp .env.example .env
+# Windows (CMD o PowerShell):
+copy .env.example .env
 ```
 ```
 OPENWEATHER_API_KEY=a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6
@@ -305,7 +308,7 @@ Los errores usan el cuerpo por defecto de FastAPI, `{"detail": "..."}`.
 
 `/weather` es público, pero `/profile` necesita un token (las contraseñas necesitan de 8 a 72 caracteres):
 
-> Los comandos siguientes usan `curl` con comillas de `bash`. En **CMD de Windows** usa `example/commands_cmd.txt`, y en **PowerShell** usa `example/commands_powershell.txt` (con `curl.exe` hay que escapar las comillas dentro del JSON como `\"`; si no, el servidor responde `422`).
+> Los comandos siguientes usan `curl` con comillas de `bash`. En **CMD de Windows** usa `example/commands_cmd.txt`, y en **PowerShell** usa `example/commands_powershell.txt` (con `curl.exe` en Windows PowerShell 5.1 hay que escapar las comillas dentro del JSON como `\"`; si no, el servidor responde `422`; PowerShell 7.3 o posterior no necesita el escapado).
 
 ```bash
 curl -X POST -H "Content-Type: application/json" -d '{"username":"alice","password":"secret123"}' http://127.0.0.1:8000/register

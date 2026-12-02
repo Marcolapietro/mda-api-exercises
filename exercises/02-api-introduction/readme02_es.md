@@ -3,7 +3,7 @@
 ## Inicio Rápido
 
 - Este es un ejercicio de teoría/repaso. No hay ninguna app que ejecutar.
-- Lee los conceptos y continúa con el ejercicio 03 (introducción a FastAPI). Si te lo saltaste, el ejercicio 01 muestra cómo llamar a APIs con Postman.
+- Lee los conceptos, haz las tareas de Requisitos (un `introduccion.md` breve y una petición real en Postman) y continúa con el ejercicio 03 (introducción a FastAPI). Si te lo saltaste, el ejercicio 01 muestra cómo llamar a APIs con Postman.
 
 ## Objetivo
 Comprender qué es una API y su importancia en el desarrollo de software. Identificar ejemplos de APIs populares y sus usos.

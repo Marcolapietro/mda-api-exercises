@@ -7,7 +7,8 @@ cd exercises/14-rate-limiting
 python -m venv venv
 source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-copy .env.example .env  # Windows (cp en Linux/Mac)
+# La línea siguiente es para Linux/Mac (Windows: copy .env.example .env)
+cp .env.example .env
 fastapi dev app.py
 ```
 
@@ -68,6 +69,7 @@ fastapi[standard]==0.162.0
 bcrypt==5.0.0
 PyJWT==2.15.1
 slowapi==0.1.10
+python-dotenv==1.2.4
 ```
 
 Instálalas:
@@ -754,6 +756,8 @@ def get_data(request: Request, response: Response):
     # ...
 ```
 
+> Con `SlowAPIMiddleware` instalado, un límite dado como **función** no sustituye a `default_limits` (uno dado como cadena sí): se aplican los dos. Con los valores por defecto de la Estrategia 2 (`100/hour`), los niveles admin y premium se quedarían igualmente en 100 por hora, así que pon los valores por defecto por encima de tu nivel más alto.
+
 **Casos de uso:**
 - Plataformas SaaS multinivel
 - Modelos freemium
@@ -999,7 +1003,7 @@ def rate_limit_handler(request: Request, exc: RateLimitExceeded) -> JSONResponse
 
 **Causas:**
 1. slowapi solo las envía si se pasa `headers_enabled=True` a `Limiter(...)` (por defecto está desactivado).
-2. El endpoint está exento (p. ej. `/health`): no tiene límite, así que no hay cabeceras. Una ruta limitada que devuelve un dict también necesita el parámetro `response: Response`, o sus respuestas exitosas no llevan cabeceras.
+2. El endpoint está exento (p. ej. `/health`): no tiene límite, así que no hay cabeceras. (Una ruta limitada que devuelve un dict y no tiene el parámetro `response: Response` da otro síntoma: con `headers_enabled=True` responde `500` en cada llamada, con `parameter 'response' must be an instance of starlette.responses.Response` en el terminal.)
 3. Tu cliente oculta las cabeceras: usa `curl -i` (`curl.exe -i` en PowerShell) o la pestaña Network de DevTools del navegador.
 
 ### Problema 5: "429 Too Many Requests" para Comprobaciones de Salud

@@ -234,5 +234,5 @@ An MCP server is just another client of your API. Everything from the course sti
 
 ## Notes
 
-- The Notes API keeps everything in memory: notes created through MCP are lost when you restart `notes_api.py`.
+- The Notes API keeps everything in memory: notes created through MCP are lost when you restart `notes_api.py`. `fastapi dev` also restarts it whenever you save any `.py` file in this folder (for example `mcp_server.py`), so a note you created before editing a blank will be gone.
 - This exercise uses version 2 of the `mcp` package (`from mcp.server.mcpserver import MCPServer`). Many tutorials online still show version 1 (`from mcp.server.fastmcp import FastMCP`): the idea is the same, but the import is different.

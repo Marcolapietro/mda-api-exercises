@@ -7,7 +7,8 @@ cd exercises/15-versioning
 python -m venv venv
 source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-copy .env.example .env  # Windows (cp on Linux/Mac)
+# Next line is for Linux/Mac (Windows: copy .env.example .env)
+cp .env.example .env
 fastapi dev app.py
 ```
 
@@ -431,7 +432,7 @@ def get_notes_v2(
     per_page: Annotated[int, Query(ge=1, le=100)] = 10,
 ) -> dict:
     """Version 2: Get all notes with pagination"""
-    user_notes = [note for note in notes.values() if note['owner'] == user]
+    user_notes = [to_v2(note) for note in notes.values() if note['owner'] == user]
 
     # TODO: Calculate pagination
     start = _____
@@ -513,7 +514,7 @@ Open http://127.0.0.1:8000/docs: the routes are grouped by tag (`auth`, `v1 (dep
 
 ### Step 5.2: Register and Login
 
-> The commands in this section use `curl` with `bash` syntax (`\` line continuation, single-quoted JSON, `$TOKEN`). In **Windows PowerShell 5.1** `curl` is an alias of `Invoke-WebRequest`: use `curl.exe`, write each command on one line, escape the quotes inside the JSON (`-d '{\"username\":\"alice\",\"password\":\"password123\"}'`) and save the token with `$TOKEN = "..."`. That escaping breaks as soon as a JSON value has a space (`"My First Note"`): for those bodies use `Invoke-RestMethod`, e.g. `Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v2/notes -ContentType "application/json" -Headers @{ Authorization = "Bearer $TOKEN" } -Body (@{ title = "My Second Note"; content = "This is v2"; tags = @("work", "important") } | ConvertTo-Json)`. In **CMD** use double quotes with `\"` inside (`-d "{\"username\":\"alice\",\"password\":\"password123\"}"`), which also works with spaces, and `set TOKEN=...` / `%TOKEN%`.
+> The commands in this section use `curl` with `bash` syntax (`\` line continuation, single-quoted JSON, `$TOKEN`). In **Windows PowerShell 5.1** `curl` is an alias of `Invoke-WebRequest`: use `curl.exe`, write each command on one line, escape the quotes inside the JSON (`-d '{\"username\":\"alice\",\"password\":\"password123\"}'`; **PowerShell 7.3 or newer** needs no escaping, there write the JSON as in the bash commands) and save the token with `$TOKEN = "..."`. That escaping breaks as soon as a JSON value has a space (`"My First Note"`): for those bodies use `Invoke-RestMethod`, e.g. `Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v2/notes -ContentType "application/json" -Headers @{ Authorization = "Bearer $TOKEN" } -Body (@{ title = "My Second Note"; content = "This is v2"; tags = @("work", "important") } | ConvertTo-Json)`. In **CMD** also write each command on one line, and use double quotes with `\"` inside (`-d "{\"username\":\"alice\",\"password\":\"password123\"}"`), which also works with spaces, and `set TOKEN=...` / `%TOKEN%`.
 
 ```bash
 # Register a user
@@ -691,8 +692,10 @@ curl -i -X PATCH http://127.0.0.1:8000/api/v1/notes/2 \
 
 **Errors do not carry the deprecation headers.** Compare a success and an error of v1:
 ```bash
-curl -i http://127.0.0.1:8000/api/v1/notes/1 -H "Authorization: Bearer $TOKEN"   # 200: Deprecation, Sunset, Link
-curl -i http://127.0.0.1:8000/api/v1/notes/99 -H "Authorization: Bearer $TOKEN"  # 404: none of them
+# 200: Deprecation, Sunset, Link
+curl -i http://127.0.0.1:8000/api/v1/notes/1 -H "Authorization: Bearer $TOKEN"
+# 404: none of them
+curl -i http://127.0.0.1:8000/api/v1/notes/99 -H "Authorization: Bearer $TOKEN"
 ```
 
 ### Step 5.6: Check Version Information

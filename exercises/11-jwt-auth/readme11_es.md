@@ -12,7 +12,8 @@ python -m venv venv
 venv\Scripts\activate  # Windows
 # source venv/bin/activate  # Linux/Mac
 pip install -r requirements.txt
-copy .env.example .env  # Windows (cp en Linux/Mac)
+# La línea siguiente es para Windows (Linux/Mac: cp .env.example .env)
+copy .env.example .env
 fastapi dev app.py
 ```
 

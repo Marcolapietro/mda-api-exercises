@@ -87,7 +87,7 @@ Open your browser: http://127.0.0.1:8000/health, and http://127.0.0.1:8000/docs 
 
 ## Response models and status codes
 
-As in 03, the return type annotation does the work: `-> Note` tells FastAPI the shape of the response. It filters the output to the fields of `Note`, validates it and documents it in `/docs`; `-> list[Note]` does the same for a list. (If a function returns something that is not the type you want to document, pass `response_model=` to the decorator instead.)
+The return type annotation does the work: `-> Note` tells FastAPI the shape of the response. It filters the output to the fields of `Note`, validates it and documents it in `/docs`; `-> list[Note]` does the same for a list. (If a function returns something that is not the type you want to document, pass `response_model=` to the decorator instead.)
 
 A successful `GET` answers `200` by default. For other cases you set the status in the decorator: `@app.post("/notes", status_code=201)`. We write the number, as the slides do; `fastapi.status` has named constants for the same codes (`status.HTTP_201_CREATED`) if you prefer them.
 

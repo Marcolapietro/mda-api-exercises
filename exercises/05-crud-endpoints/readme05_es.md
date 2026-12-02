@@ -171,6 +171,7 @@ La API arranca en `http://127.0.0.1:8000` (documentación automática en `/docs`
      ```bash
      curl -i -X POST http://127.0.0.1:8000/notes -H "Content-Type: application/json" -d '{"title": "", "content": 42}'
      ```
+     (Con Python 3.12 la línea de estado dice `422 Unprocessable Entity`, el nombre antiguo del mismo código; el `title` del cuerpo es el mismo.)
      ```
      HTTP/1.1 422 Unprocessable Content
      content-type: application/problem+json

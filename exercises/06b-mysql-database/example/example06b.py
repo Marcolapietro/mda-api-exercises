@@ -99,8 +99,11 @@ class DatabaseUnavailable(Exception):
 def unavailable_reason(exc: OperationalError) -> str:
     """A message that tells the student what to check."""
     where = f"MySQL at {MYSQL['host']}:{MYSQL['port']}"
-    if exc.args[0] == 2003:  # nobody answers on that host and port
-        return f"Cannot connect to {where}. Is Docker running? Start it with: docker compose up -d"
+    # 2003: nobody answers on that host and port. 2013: the connection was cut, which is
+    # what Docker Desktop does while MySQL is still starting inside the container
+    if exc.args[0] in (2003, 2013):
+        return (f"Cannot connect to {where}. Is Docker running, or is MySQL still starting? "
+                "Run: docker compose up -d --wait")
     # MySQL answered but said no (1045 wrong user or password, 1049 unknown database...)
     return (f"{where} refused the connection: {exc.args[1]}. Check the .env of this folder "
             "(copied from .env.example?). If you changed the credentials after the first start, "

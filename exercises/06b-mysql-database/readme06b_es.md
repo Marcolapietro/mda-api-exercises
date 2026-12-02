@@ -153,7 +153,7 @@ Los títulos, autores y años son reales. Los ISBN son inventados (13 dígitos c
 
 ## Prueba la API
 
-`-i` muestra la línea de estado y las cabeceras. Estos comandos suponen una **base de datos recién creada** (ver "Reiniciar los datos"); con otros datos los ids pueden cambiar.
+`-i` muestra la línea de estado y las cabeceras. Estos comandos suponen una **base de datos recién creada** (ver "Reiniciar los datos"); con otros datos los ids pueden cambiar. Un `POST /books` que falló mientras rellenabas los huecos también consume un id, así que el libro nuevo no sería el `151`: reinicia con `docker compose down -v` y `docker compose up -d --wait` antes de empezar (o usa el id de la cabecera `Location` en los comandos siguientes).
 
 > **Windows:** en PowerShell usa `curl.exe` (en Windows PowerShell 5.1 `curl` es un alias de `Invoke-WebRequest`). Incluso con `curl.exe`, PowerShell 5.1 quita las comillas interiores de `-d '{...}'` y el JSON llega roto. Usa en su lugar los ficheros listos para ejecutar: `example/commands_cmd.txt` (CMD) y `example/commands_powershell.txt` (PowerShell, con `Invoke-WebRequest`).
 >
@@ -304,7 +304,7 @@ Una **transacción** es un grupo de sentencias que se guarda **entero o nada**. 
 ## Problemas Frecuentes
 
 - **`503 Service Unavailable` "Cannot connect to MySQL"**: Docker no está arrancado, o MySQL todavía está arrancando. Ejecuta `docker compose up -d --wait` en esta carpeta (y `docker compose ps` para ver el estado). No hace falta reiniciar la API.
-- **`Ports are not available` o `port is already allocated` en el 3306**: ya tienes un MySQL en tu ordenador. Pon `MYSQL_PORT=3307` en `.env` y vuelve a ejecutar `docker compose up -d --wait`; la API lee el mismo `.env`. Lo mismo con Adminer en el 8080: cambia `ADMINER_PORT`.
+- **`Ports are not available` o `port is already allocated` en el 3306**: ya tienes un MySQL en tu ordenador. Pon `MYSQL_PORT=3307` en `.env` y vuelve a ejecutar `docker compose up -d --wait`. La API lee el mismo `.env`, pero solo al arrancar: párala (Ctrl+C) y ejecuta `fastapi dev app.py` otra vez. Lo mismo con Adminer en el 8080: cambia `ADMINER_PORT`.
 - **`503` "refused the connection: Access denied"**: el usuario o la contraseña del `.env` no coinciden con la base de datos. Si los cambiaste después del primer arranque, el volumen conserva los antiguos: `docker compose down -v` y vuelve a arrancar.
 - **`500 Internal Server Error`**: todavía queda un hueco o una cadena SQL está mal. Mira el terminal donde corre `fastapi dev`: `TypeError: not all arguments converted during string formatting` significa que falta un marcador `%s` (todavía hay un `_____` en el SQL); `You have an error in your SQL syntax` viene de MySQL.
 - **pip falla con un error de ruta larga en Windows**: copia el repositorio a una carpeta corta como `C:\edem` (ver el README principal).

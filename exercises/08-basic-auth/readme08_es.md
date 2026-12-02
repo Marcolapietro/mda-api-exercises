@@ -106,7 +106,7 @@ Las contraseñas se guardan como hashes `bcrypt`, nunca en texto plano. `hash_pa
    ```
    También `401` con `WWW-Authenticate`, pero esta vez el cuerpo es `{"detail":"Invalid credentials"}`: la cabecera la pone tu `get_current_user` (el hueco del nombre de la cabecera), no `HTTPBasic`.
 
-> **Windows:** en PowerShell 5.1 `curl` es un alias de `Invoke-WebRequest`, así que usa `curl.exe`, escribe el comando en una sola línea y escapa las comillas dentro del JSON (si no, el servidor responde `422`): `curl.exe -X POST -H "Content-Type: application/json" -d '{\"username\":\"user1\",\"password\":\"password123\"}' http://127.0.0.1:8000/users`. En CMD las comillas simples no funcionan. Tienes los comandos listos para ambas consolas en `example/commands_cmd.txt` y `example/commands_powershell.txt`.
+> **Windows:** en PowerShell 5.1 `curl` es un alias de `Invoke-WebRequest`, así que usa `curl.exe`, escribe el comando en una sola línea y escapa las comillas dentro del JSON (si no, el servidor responde `422`): `curl.exe -X POST -H "Content-Type: application/json" -d '{\"username\":\"user1\",\"password\":\"password123\"}' http://127.0.0.1:8000/users`. PowerShell 7.3 o posterior no necesita el escapado (ahí la versión con `\"` es la que da `422`): escribe `-d '{"username":"user1","password":"password123"}'`. En CMD las comillas simples no funcionan. Tienes los comandos listos para ambas consolas en `example/commands_cmd.txt` y `example/commands_powershell.txt`.
 
 ## Puntos a Considerar
 
